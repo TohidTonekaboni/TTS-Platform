@@ -1,0 +1,41 @@
+{
+  "name": "digipay-tts-eval",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/vazirmatn": "^5.3.1",
+    "@mui/material": "^7.3.11",
+    "@mui/x-date-pickers": "^8.29.7",
+    "@tanstack/react-query": "^5.108.9",
+    "dayjs": "^1.11.23",
+    "lucide-react": "^1.96.0",
+    "react": "18.3",
+    "react-dom": "18.3",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "18.3",
+    "@types/react-dom": "18.3",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.7",
+    "vite": "^6.4.6",
+    "vitest": "^4.1.11"
+  }
+}

@@ -1,0 +1,7 @@
+/* Layer order is also set from main.tsx, before MUI injects its styles. */
+@layer theme, base, mui, components, utilities;
+@import 'tailwindcss';
+
+body {
+  background: #f6f7f9;
+}
