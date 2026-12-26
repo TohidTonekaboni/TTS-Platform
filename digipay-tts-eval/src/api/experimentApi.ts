@@ -39,7 +39,7 @@ export function createExperimentApi(): TtsApi {
     for (const job of e.runs.flatMap(r => r.jobs)) {
       if (job.status === 'processing' && !active.has(job.id)) {
         job.status = 'failed';
-        job.error = ['chatterbox', 'omnivoice'].includes(job.modelId)
+        job.error = ['chatterbox', 'omnivoice', 'piper-lca'].includes(job.modelId)
           ? 'Local generation interrupted or running in another tab.'
           : 'Request interrupted or running in another tab. Check OpenRouter before retrying.';
       }

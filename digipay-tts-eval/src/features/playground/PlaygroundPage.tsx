@@ -127,7 +127,7 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
           </Button>}
           <Typography variant="caption" color="text.secondary" align="center">
             {!hasText ? 'Enter some text to continue.' : !selections.length ? 'Select at least one model.' : usesLiveSpeech
-              ? 'Gemini and ElevenLabs are billable. Chatterbox and OmniVoice run locally. Keep this tab open. Results are saved in this browser.'
+              ? 'Gemini and ElevenLabs are billable. Chatterbox, OmniVoice and Piper LCA run locally. Keep this tab open. Results are saved in this browser.'
               : 'Each run is saved in this experiment.'}
           </Typography>
         </div>

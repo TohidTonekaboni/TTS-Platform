@@ -36,3 +36,8 @@ class OmniVoiceRequest(BaseModel):
         if self.instruct and self.ref_audio:
             raise ValueError("Choose either voice instructions or reference audio")
         return self
+
+
+class PiperLcaRequest(SpeechRequest):
+    text: str = Field(min_length=1, max_length=2000)
+    voice: Literal["Mana"] = "Mana"

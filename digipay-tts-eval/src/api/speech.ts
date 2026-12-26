@@ -12,10 +12,12 @@ export const models: TtsModel[] = [
       { key: 'speed', label: 'Speed', type: 'slider', min: 0.5, max: 2, step: 0.05, default: 1 },
       { key: 'num_step', label: 'Steps', type: 'slider', min: 1, max: 100, step: 1, default: 32 },
     ] },
+  { id: 'piper-lca', name: 'Piper LCA', version: 'Medium', description: 'Local Persian speech',
+    voices: ['Mana'], languages: ['Persian'], params: [] },
 ];
 
 export async function synthesize(job: GenerationJob, text: string) {
-  const paths: Record<string, string> = { gemini: 'gemeni', elevenlabs: 'elevenlabs', chatterbox: 'chatter-box', omnivoice: 'omni-voice' };
+  const paths: Record<string, string> = { gemini: 'gemeni', elevenlabs: 'elevenlabs', chatterbox: 'chatter-box', omnivoice: 'omni-voice', 'piper-lca': 'piper-lca' };
   const path = paths[job.modelId];
   if (!path) throw new Error('Unsupported speech model.');
   const body = job.modelId === 'omnivoice'

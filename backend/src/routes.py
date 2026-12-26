@@ -7,10 +7,10 @@ from uuid import uuid4
 import requests
 from fastapi import APIRouter, HTTPException, Response
 
-from .models import Speech, chatterbox, elevenlabs, gemini, omni_voice
+from .models import Speech, chatterbox, elevenlabs, gemini, omni_voice, piper_lca
 from .models.speech import InvalidAudio
 from .repository import ConfigurationError
-from .schemas import ChatterboxRequest, ElevenLabsRequest, OmniVoiceRequest, SpeechRequest
+from .schemas import ChatterboxRequest, ElevenLabsRequest, OmniVoiceRequest, PiperLcaRequest, SpeechRequest
 
 RequestT = TypeVar("RequestT", bound=SpeechRequest | OmniVoiceRequest)
 
@@ -38,6 +38,11 @@ def chatterbox_tts(request: ChatterboxRequest) -> Response:
 @router.post("/omni-voice/", response_class=Response, responses=MP3_RESPONSE)
 def omni_voice_tts(request: OmniVoiceRequest) -> Response:
     return speech_response(request, omni_voice.generate_speech, "omnivoice", "omnivoice.mp3")
+
+
+@router.post("/piper-lca/", response_class=Response, responses=MP3_RESPONSE)
+def piper_lca_tts(request: PiperLcaRequest) -> Response:
+    return speech_response(request, piper_lca.generate_speech, "piper_lca", "piper-lca.mp3")
 
 
 def speech_response(
@@ -74,6 +79,8 @@ def speech_response(
         raise failure(502, "OpenRouter returned invalid audio.", exc) from exc
 
     except (RuntimeError, ValueError, OSError) as exc:
+        if name == "piper_lca":
+            raise failure(500, "Local Piper LCA synthesis failed.", exc) from exc
         if name == "omnivoice":
             raise failure(500, "Local OmniVoice synthesis failed.", exc) from exc
         if name == "chatterbox":

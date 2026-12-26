@@ -9,3 +9,8 @@ chatterbox-tts==0.1.7
 peft==0.22.0
 # Perth imports pkg_resources at runtime.
 setuptools<81
+piper-tts==1.9.2
+onnxruntime>=1.20,<2
+pyarrow==19.0.1
+pandas>=2,<4
+hazm==0.12.1

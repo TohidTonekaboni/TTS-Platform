@@ -56,7 +56,11 @@ export function ModelConfigPanel({ models, selections, onChange, onGenerate, bus
             />}
             {selection && (
               <div className="flex flex-col gap-3 border-t border-gray-100 pt-3 pb-1">
-                {usesLiveSpeech && model.id === 'omnivoice' ? (
+                {usesLiveSpeech && model.id === 'piper-lca' ? (
+                  <Typography variant="body2" color="text.secondary">
+                    Mana · Persian · Local synthesis with LCA phoneme correction
+                  </Typography>
+                ) : usesLiveSpeech && model.id === 'omnivoice' ? (
                   <>
                     <TextField size="small" label="Language" value={selection.language}
                       onChange={e => patch(model.id, { language: e.target.value })} />

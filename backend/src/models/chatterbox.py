@@ -1,8 +1,6 @@
 import gc
 import logging
 import os
-import re
-import textwrap
 from contextlib import ExitStack, contextmanager
 from functools import lru_cache
 from io import BytesIO
@@ -16,6 +14,7 @@ import soundfile as sf
 from ..repository import ConfigurationError
 from ..schemas import ChatterboxRequest
 from .speech import Speech
+from .text import split_text
 
 logger = logging.getLogger("tts.chatterbox")
 _lock = Lock()
@@ -51,18 +50,6 @@ def _load():
         with patch("chatterbox.models.tokenizers.tokenizer.ChineseCangjieConverter", return_value=None):
             model = ChatterboxMultilingualTTS.from_local(bundle, device)
     return torch, model, device, checkpoint / "voices"
-
-
-def split_text(text, limit=160):
-    current = ""
-    for sentence in re.split(r"(?<=[.!?؟])\s+", text.strip()):
-        for part in textwrap.wrap(sentence, width=limit, break_on_hyphens=False):
-            if current and len(current) + 1 + len(part) > limit:
-                yield current
-                current = ""
-            current = (current + " " + part).strip()
-    if current:
-        yield current
 
 
 @contextmanager
