@@ -1,15 +1,18 @@
 import logging
 from collections.abc import Callable
 from time import perf_counter
+from typing import TypeVar
 from uuid import uuid4
 
 import requests
 from fastapi import APIRouter, HTTPException, Response
 
-from .models import Speech, elevenlabs, gemini
+from .models import Speech, chatterbox, elevenlabs, gemini
 from .models.speech import InvalidAudio
 from .repository import ConfigurationError
-from .schemas import ElevenLabsRequest, SpeechRequest
+from .schemas import ChatterboxRequest, ElevenLabsRequest, SpeechRequest
+
+RequestT = TypeVar("RequestT", bound=SpeechRequest)
 
 router = APIRouter(prefix="/tts/models", tags=["TTS"])
 MP3_RESPONSE = {
@@ -27,8 +30,13 @@ def elevenlabs_tts(request: ElevenLabsRequest) -> Response:
     return speech_response(request, elevenlabs.generate_speech, "elevenlabs", "elevenlabs.mp3")
 
 
+@router.post("/chatter-box/", response_class=Response, responses=MP3_RESPONSE)
+def chatterbox_tts(request: ChatterboxRequest) -> Response:
+    return speech_response(request, chatterbox.generate_speech, "chatterbox", "chatterbox.mp3")
+
+
 def speech_response(
-    request: SpeechRequest, generate_speech: Callable[[SpeechRequest], Speech],
+    request: RequestT, generate_speech: Callable[[RequestT], Speech],
     name: str, filename: str,
 ) -> Response:
     logger = logging.getLogger(f"tts.{name}")
@@ -59,6 +67,8 @@ def speech_response(
         raise failure(502, "OpenRouter returned invalid audio.", exc) from exc
 
     except (RuntimeError, ValueError, OSError) as exc:
+        if name == "chatterbox":
+            raise failure(500, "Local Chatterbox synthesis failed.", exc) from exc
         raise failure(500, "MP3 encoding failed.", exc) from exc
 
     elapsed = perf_counter() - start

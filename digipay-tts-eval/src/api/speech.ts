@@ -5,10 +5,14 @@ export const models: TtsModel[] = [
     voices: ['Zephyr'], languages: ['Auto'], params: [] },
   { id: 'elevenlabs', name: 'ElevenLabs', version: 'Eleven v4', description: 'ElevenLabs',
     voices: ['george'], languages: ['Auto'], params: [] },
+  { id: 'chatterbox', name: 'Chatterbox', version: 'Farsi', description: 'Local Persian speech',
+    voices: ['female', 'male'], languages: ['Persian'], params: [] },
 ];
 
 export async function synthesize(job: GenerationJob, text: string) {
-  const path = job.modelId === 'gemini' ? 'gemeni' : 'elevenlabs';
+  const paths: Record<string, string> = { gemini: 'gemeni', elevenlabs: 'elevenlabs', chatterbox: 'chatter-box' };
+  const path = paths[job.modelId];
+  if (!path) throw new Error('Unsupported speech model.');
   const response = await fetch(`/tts/models/${path}/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

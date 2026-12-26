@@ -22,9 +22,16 @@ Run `python3 backend/main.py` from the repository root and `npm run dev` from th
 Vite forwards `/tts/` to FastAPI on port 8000. In production, route that path to FastAPI on the same origin.
 Keep OpenRouter credentials in the repository root `.env`.
 
-Each model has its own Generate button. Generating the other model with the same text adds it to the latest comparison. Repeating a model or changing the text starts a new run. Experiments and MP3s
+Each model has its own Generate button. Generating another model with the same text adds it to the latest comparison. Repeating a model or changing the text starts a new run. Experiments and MP3s
 are stored in this browser’s IndexedDB. Keep the tab open during generation. Playback and downloads
 reuse the saved files. Check OpenRouter before retrying an interrupted run.
+
+Chatterbox runs locally for Persian text. Install `backend/requirements.txt` and place the
+base files in `models/chatterbox-base/` and the Farsi checkpoint in
+`models/chatterbox_farsi/` with `t3_fa.safetensors` and `voices/{female,male}.wav`.
+Override the models root with `CHATTERBOX_MODELS_DIR` or set `CHATTERBOX_DEVICE=cpu`
+to disable acceleration. The default device order is CUDA, MPS, then CPU.
+`POST /tts/models/chatter-box/` accepts `{"text":"سلام","voice":"female"}` and returns MP3.
 
 Set `VITE_USE_MOCK=true` to use the offline demo instead. The optional `VITE_API_BASE_URL`
 selects a separate server implementing the full experiment contract below.

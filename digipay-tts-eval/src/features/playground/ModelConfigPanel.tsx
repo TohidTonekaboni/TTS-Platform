@@ -56,7 +56,13 @@ export function ModelConfigPanel({ models, selections, onChange, onGenerate, bus
             />}
             {selection && (
               <div className="flex flex-col gap-3 border-t border-gray-100 pt-3 pb-1">
-                {usesLiveSpeech ? (
+                {usesLiveSpeech && model.id === 'chatterbox' ? (
+                  <TextField select size="small" label="Voice" value={selection.voice}
+                    onChange={(e) => patch(model.id, { voice: e.target.value })}
+                    helperText="Persian · Runs locally. The first request loads the model.">
+                    {model.voices.map(voice => <MenuItem key={voice} value={voice}>{voice}</MenuItem>)}
+                  </TextField>
+                ) : usesLiveSpeech ? (
                   <TextField size="small" label="Voice" placeholder={model.voices[0]}
                     value={selection.voice ?? ''}
                     onChange={(e) => patch(model.id, { voice: e.target.value })}

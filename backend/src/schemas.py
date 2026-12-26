@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -10,3 +12,7 @@ class SpeechRequest(BaseModel):
 
 class ElevenLabsRequest(SpeechRequest):
     voice: str = Field(default="george", min_length=1)
+
+
+class ChatterboxRequest(SpeechRequest):
+    voice: Literal["female", "male"] = "female"

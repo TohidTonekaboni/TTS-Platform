@@ -127,7 +127,7 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
           </Button>}
           <Typography variant="caption" color="text.secondary" align="center">
             {!hasText ? 'Enter some text to continue.' : !selections.length ? 'Select at least one model.' : usesLiveSpeech
-              ? 'Each Generate button sends one billable request. Keep this tab open. Results are saved in this browser.'
+              ? 'Gemini and ElevenLabs are billable. Chatterbox runs locally. Keep this tab open. Results are saved in this browser.'
               : 'Each run is saved in this experiment.'}
           </Typography>
         </div>
@@ -135,7 +135,7 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
         <section aria-label="Comparison" className="flex min-w-0 flex-col gap-3.5">
           <Typography variant="h2">Generated voices</Typography>
           {!run ? (
-            <EmptyState title="No audio yet" description={usesLiveSpeech ? "Enter text and generate speech from either model. Use the same text to compare both." : "Enter text, select one or more models, then choose Generate Speech."} />
+            <EmptyState title="No audio yet" description={usesLiveSpeech ? "Enter text and generate speech from any model. Use the same text to compare results." : "Enter text, select one or more models, then choose Generate Speech."} />
           ) : (
             <>
               <Tabs value={run.id} variant="scrollable" onChange={(_e, id) => setParams({ run: id }, { replace: true })}>
