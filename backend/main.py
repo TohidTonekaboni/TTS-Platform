@@ -7,8 +7,10 @@ from fastapi import FastAPI
 
 if __package__:
     from .src.routes import router
+    from .src.swagger import swagger_docs
 else:
     from src.routes import router
+    from src.swagger import swagger_docs
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
@@ -21,10 +23,12 @@ if not logger.handlers:
     logger.addHandler(handler)
 logger.propagate = False
 
-app = FastAPI(title="TTS Platform")
+app = FastAPI(title="TTS Platform", docs_url=None)
 app.include_router(router)
+app.add_api_route("/docs", swagger_docs, include_in_schema=False)
 
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run(app, host="127.0.0.1", port=8000, reload=True)
+    target = f"{__package__}.main:app" if __package__ else "main:app"
+    uvicorn.run(target, host="127.0.0.1", port=8000, reload=True)

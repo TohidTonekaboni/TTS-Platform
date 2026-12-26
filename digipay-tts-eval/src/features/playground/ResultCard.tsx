@@ -25,7 +25,7 @@ export function ResultCard({ job, onRetry, retrying }: Props) {
       const url = URL.createObjectURL(await api.getAudio(audioId));
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${job.modelId}-${job.modelVersion}-${audioId}.wav`;
+      link.download = `${job.modelId}-${job.modelVersion}-${audioId}.${audio?.format ?? 'wav'}`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     } catch {
@@ -80,7 +80,7 @@ export function ResultCard({ job, onRetry, retrying }: Props) {
           </dl>
           {downloadError && <Alert severity="error">Download failed. Try again.</Alert>}
           <Button variant="outlined" color="inherit" startIcon={<Download size={16} />} onClick={() => void download(audio.id)}>
-            Download WAV
+            Download {(audio.format ?? 'wav').toUpperCase()}
           </Button>
         </>
       )}

@@ -16,6 +16,7 @@ class InvalidAudio(Exception):
 class Speech:
     mp3: bytes
     duration: float
+    sample_rate: int
     generation_id: str | None
 
     @classmethod
@@ -25,12 +26,12 @@ class Speech:
         output = BytesIO()
         with sf.SoundFile(output, "w", samplerate=SAMPLE_RATE, channels=1, format="MP3") as audio:
             audio.buffer_write(pcm, dtype="int16")
-        return cls(output.getvalue(), len(pcm) / (SAMPLE_RATE * 2), generation_id)
+        return cls(output.getvalue(), len(pcm) / (SAMPLE_RATE * 2), SAMPLE_RATE, generation_id)
 
     @classmethod
     def from_mp3(cls, data: bytes, generation_id: str | None) -> "Speech":
         try:
-            duration = MP3(BytesIO(data)).info.length
+            info = MP3(BytesIO(data)).info
         except (MutagenError, ValueError, OSError) as exc:
             raise InvalidAudio from exc
-        return cls(data, duration, generation_id)
+        return cls(data, info.length, info.sample_rate, generation_id)

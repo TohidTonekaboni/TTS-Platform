@@ -16,17 +16,18 @@ npm test
 npm run build      # type check + production build in dist/
 ```
 
-## Mock and real backend
+## Speech generation
 
-With no configuration the app uses a mock backend in the browser:
+Run `python3 backend/main.py` from the repository root and `npm run dev` from this directory.
+Vite forwards `/tts/` to FastAPI on port 8000. In production, route that path to FastAPI on the same origin.
+Keep OpenRouter credentials in the repository root `.env`.
 
-- Models and metrics are fictional.
-- Audio is a synthetic hum, not speech.
-- Data is kept in `localStorage`. Clear the `digipay-tts-mock-v1` key to reset it.
-- "Kavir XL" fails on its first attempt to demonstrate retry.
+Each model has its own Generate button. Generating the other model with the same text adds it to the latest comparison. Repeating a model or changing the text starts a new run. Experiments and MP3s
+are stored in this browser’s IndexedDB. Keep the tab open during generation. Playback and downloads
+reuse the saved files. Check OpenRouter before retrying an interrupted run.
 
-To use a real backend, copy `.env.example` to `.env` and set `VITE_API_BASE_URL`.
-No component changes are needed if the backend follows the contract below.
+Set `VITE_USE_MOCK=true` to use the offline demo instead. The optional `VITE_API_BASE_URL`
+selects a separate server implementing the full experiment contract below.
 
 ## Proposed API contract
 

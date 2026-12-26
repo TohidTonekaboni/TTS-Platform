@@ -1,0 +1,45 @@
+import type { AudioResult, GenerationJob, TtsModel } from '../types/domain';
+
+export const models: TtsModel[] = [
+  { id: 'gemini', name: 'Gemini', version: '3.8 Flash TTS', description: 'Google AI Studio',
+    voices: ['Zephyr'], languages: ['Auto'], params: [] },
+  { id: 'elevenlabs', name: 'ElevenLabs', version: 'Eleven v4', description: 'ElevenLabs',
+    voices: ['george'], languages: ['Auto'], params: [] },
+];
+
+export async function synthesize(job: GenerationJob, text: string) {
+  const path = job.modelId === 'gemini' ? 'gemeni' : 'elevenlabs';
+  const response = await fetch(`/tts/models/${path}/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text, voice: job.voice }),
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null);
+    throw new Error(typeof body?.detail === 'string' ? body.detail : `Speech request failed (${response.status}).`);
+  }
+  const blob = await response.blob();
+  if (!blob.type.startsWith('audio/mpeg')) throw new Error('Expected MP3 audio from the speech server.');
+  const sampleRate = Number(response.headers.get('X-Audio-Sample-Rate'));
+  const context = new OfflineAudioContext(1, 1, sampleRate || 24000);
+  const buffer = await context.decodeAudioData(await blob.arrayBuffer());
+  const samples = buffer.getChannelData(0);
+  const peaks = Array.from({ length: 72 }, (_, i) => {
+    let peak = 0;
+    for (let j = Math.floor(i * samples.length / 72); j < (i + 1) * samples.length / 72; j++) {
+      peak = Math.max(peak, Math.abs(samples[j]));
+    }
+    return Math.round(peak * 1000) / 1000;
+  });
+  const durationSec = Number(response.headers.get('X-Audio-Duration-Seconds')) || buffer.duration;
+  const latency = Number(response.headers.get('X-Processing-Time-Seconds'));
+  const audio: AudioResult = {
+    id: job.id, format: 'mp3', durationSec, sampleRate: buffer.sampleRate, peaks,
+    metrics: [
+      { key: 'latency', label: 'Processing', value: latency, unit: 's' },
+      { key: 'rtf', label: 'RTF', value: Number((latency / durationSec).toFixed(3)) },
+      { key: 'duration', label: 'Duration', value: Number(durationSec.toFixed(2)), unit: 's' },
+    ],
+  };
+  return { audio, blob };
+}

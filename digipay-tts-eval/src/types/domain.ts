@@ -36,6 +36,7 @@ export interface Metric {
 
 export interface AudioResult {
   id: string;
+  format?: 'mp3' | 'wav';
   durationSec: number;
   sampleRate: number;
   /** Normalised 0..1 amplitudes for the waveform. */

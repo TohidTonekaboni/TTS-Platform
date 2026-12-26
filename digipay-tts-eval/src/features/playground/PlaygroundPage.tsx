@@ -8,10 +8,12 @@ import Typography from '@mui/material/Typography';
 import { ArrowLeft, Copy, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { usesLiveSpeech } from '../../api';
 import { EmptyState, ErrorState } from '../../components/common/States';
 import { StatusChip } from '../../components/common/StatusChip';
 import { useExperiment, useExperimentActions, useModels, useRunActions } from '../../hooks/queries';
-import type { Experiment, TtsModel } from '../../types/domain';
+import { defaultSelection } from '../../utils/selection';
+import type { Experiment, ModelSelection, TtsModel } from '../../types/domain';
 import { formatDate, formatDateTime, plural } from '../../utils/format';
 import { DeleteExperimentDialog } from '../experiments/DeleteExperimentDialog';
 import { MetricsTable } from './MetricsTable';
@@ -70,9 +72,16 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
   const hasText = Boolean(draft.text.trim());
   const canGenerate = hasText && draft.selections.length > 0;
 
-  function generate() {
+  const selections = usesLiveSpeech
+    ? models.map(model => draft.selections.find(s => s.modelId === model.id) ?? defaultSelection(model))
+    : draft.selections;
+  const busyModels = new Set(experiment.runs.flatMap(r => r.jobs)
+    .filter(j => j.status === 'processing' || j.status === 'queued').map(j => j.modelId));
+  if (createRun.isPending) createRun.variables.selections.forEach(s => busyModels.add(s.modelId));
+
+  function generate(selected: ModelSelection[]) {
     createRun.mutate(
-      { inputText: draft.text, selections: draft.selections },
+      { inputText: draft.text, selections: selected },
       { onSuccess: () => setParams({}, { replace: true }) },
     );
   }
@@ -109,20 +118,24 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
       <div className="grid items-start gap-5 lg:grid-cols-[380px_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <TextInputPanel text={draft.text} onChange={(text) => update({ text })} />
-          <ModelConfigPanel models={models} selections={draft.selections} onChange={(selections) => update({ selections })} />
+          <ModelConfigPanel models={models} selections={selections} hasText={hasText}
+            busyModels={busyModels} onGenerate={selection => generate([selection])}
+            onChange={(selections) => update({ selections })} />
           {createRun.isError && <Alert severity="error">Generation could not be started. Try again.</Alert>}
-          <Button variant="contained" size="large" disabled={!canGenerate} loading={createRun.isPending} onClick={generate}>
+          {!usesLiveSpeech && <Button variant="contained" size="large" disabled={!canGenerate} loading={createRun.isPending} onClick={() => generate(selections)}>
             Generate Speech{draft.selections.length > 0 && ` · ${plural(draft.selections.length, 'model')}`}
-          </Button>
+          </Button>}
           <Typography variant="caption" color="text.secondary" align="center">
-            {!hasText ? 'Enter some text to continue.' : !draft.selections.length ? 'Select at least one model.' : 'Each run is saved in this experiment.'}
+            {!hasText ? 'Enter some text to continue.' : !selections.length ? 'Select at least one model.' : usesLiveSpeech
+              ? 'Each Generate button sends one billable request. Keep this tab open. Results are saved in this browser.'
+              : 'Each run is saved in this experiment.'}
           </Typography>
         </div>
 
         <section aria-label="Comparison" className="flex min-w-0 flex-col gap-3.5">
           <Typography variant="h2">Generated voices</Typography>
           {!run ? (
-            <EmptyState title="No audio yet" description="Enter text, select one or more models, then choose Generate Speech." />
+            <EmptyState title="No audio yet" description={usesLiveSpeech ? "Enter text and generate speech from either model. Use the same text to compare both." : "Enter text, select one or more models, then choose Generate Speech."} />
           ) : (
             <>
               <Tabs value={run.id} variant="scrollable" onChange={(_e, id) => setParams({ run: id }, { replace: true })}>

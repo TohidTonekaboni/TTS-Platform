@@ -69,6 +69,7 @@ def speech_response(
     headers = {
         "X-Request-Id": request_id,
         "Content-Disposition": f'attachment; filename="{filename}"',
+        "X-Audio-Sample-Rate": str(speech.sample_rate),
         "X-Audio-Duration-Seconds": f"{speech.duration:.2f}",
         "X-Processing-Time-Seconds": f"{elapsed:.2f}",
     }
