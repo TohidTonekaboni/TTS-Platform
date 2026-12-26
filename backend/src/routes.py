@@ -1,0 +1,77 @@
+import logging
+from collections.abc import Callable
+from time import perf_counter
+from uuid import uuid4
+
+import requests
+from fastapi import APIRouter, HTTPException, Response
+
+from .models import Speech, elevenlabs, gemini
+from .models.speech import InvalidAudio
+from .repository import ConfigurationError
+from .schemas import ElevenLabsRequest, SpeechRequest
+
+router = APIRouter(prefix="/tts/models", tags=["TTS"])
+MP3_RESPONSE = {
+    200: {"content": {"audio/mpeg": {"schema": {"type": "string", "format": "binary"}}}}
+}
+
+
+@router.post("/gemeni/", response_class=Response, responses=MP3_RESPONSE)
+def gemeni(request: SpeechRequest) -> Response:
+    return speech_response(request, gemini.generate_speech, "gemini", "gemeni.mp3")
+
+
+@router.post("/elevenlabs/", response_class=Response, responses=MP3_RESPONSE)
+def elevenlabs_tts(request: ElevenLabsRequest) -> Response:
+    return speech_response(request, elevenlabs.generate_speech, "elevenlabs", "elevenlabs.mp3")
+
+
+def speech_response(
+    request: SpeechRequest, generate_speech: Callable[[SpeechRequest], Speech],
+    name: str, filename: str,
+) -> Response:
+    logger = logging.getLogger(f"tts.{name}")
+    start = perf_counter()
+    request_id = uuid4().hex
+    logger.info("Started request_id=%s characters=%d", request_id, len(request.text))
+
+    def failure(status: int, detail: str, exc: Exception) -> HTTPException:
+        upstream = getattr(exc, "response", None)
+        logger.error(
+            "Failed request_id=%s status=%d error=%s upstream_status=%s elapsed_s=%.3f",
+            request_id, status, type(exc).__name__, getattr(upstream, "status_code", "-"),
+            perf_counter() - start,
+        )
+        return HTTPException(status, detail, headers={"X-Request-Id": request_id})
+
+    try:
+        speech = generate_speech(request)
+    except ConfigurationError as exc:
+        raise failure(503, str(exc), exc) from exc
+    except requests.Timeout as exc:
+        raise failure(504, "OpenRouter timed out.", exc) from exc
+    except requests.exceptions.ProxyError as exc:
+        raise failure(502, "Proxy connection failed.", exc) from exc
+    except requests.RequestException as exc:
+        raise failure(502, "OpenRouter speech request failed.", exc) from exc
+    except InvalidAudio as exc:
+        raise failure(502, "OpenRouter returned invalid audio.", exc) from exc
+
+    except (RuntimeError, ValueError, OSError) as exc:
+        raise failure(500, "MP3 encoding failed.", exc) from exc
+
+    elapsed = perf_counter() - start
+    logger.info(
+        "Completed request_id=%s generation_id=%r elapsed_s=%.3f audio_s=%.2f mp3_bytes=%d",
+        request_id, speech.generation_id, elapsed, speech.duration, len(speech.mp3),
+    )
+    headers = {
+        "X-Request-Id": request_id,
+        "Content-Disposition": f'attachment; filename="{filename}"',
+        "X-Audio-Duration-Seconds": f"{speech.duration:.2f}",
+        "X-Processing-Time-Seconds": f"{elapsed:.2f}",
+    }
+    if speech.generation_id:
+        headers["X-Generation-Id"] = speech.generation_id
+    return Response(speech.mp3, media_type="audio/mpeg", headers=headers)
