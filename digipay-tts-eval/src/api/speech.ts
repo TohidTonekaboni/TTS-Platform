@@ -7,16 +7,27 @@ export const models: TtsModel[] = [
     voices: ['george'], languages: ['Auto'], params: [] },
   { id: 'chatterbox', name: 'Chatterbox', version: 'Farsi', description: 'Local Persian speech',
     voices: ['female', 'male'], languages: ['Persian'], params: [] },
+  { id: 'omnivoice', name: 'OmniVoice', version: '0.2.1', description: 'Local multilingual speech',
+    voices: [], languages: ['Persian'], params: [
+      { key: 'speed', label: 'Speed', type: 'slider', min: 0.5, max: 2, step: 0.05, default: 1 },
+      { key: 'num_step', label: 'Steps', type: 'slider', min: 1, max: 100, step: 1, default: 32 },
+    ] },
 ];
 
 export async function synthesize(job: GenerationJob, text: string) {
-  const paths: Record<string, string> = { gemini: 'gemeni', elevenlabs: 'elevenlabs', chatterbox: 'chatter-box' };
+  const paths: Record<string, string> = { gemini: 'gemeni', elevenlabs: 'elevenlabs', chatterbox: 'chatter-box', omnivoice: 'omni-voice' };
   const path = paths[job.modelId];
   if (!path) throw new Error('Unsupported speech model.');
+  const body = job.modelId === 'omnivoice'
+    ? { text, language: job.language.trim() || 'Persian', speed: job.params.speed, num_step: job.params.num_step,
+        ...(job.params.ref_audio
+          ? { ref_audio: job.params.ref_audio, ref_text: job.params.ref_text || undefined }
+          : { instruct: job.voice || undefined }) }
+    : { text, voice: job.voice };
   const response = await fetch(`/tts/models/${path}/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice: job.voice }),
+    body: JSON.stringify(body),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => null);

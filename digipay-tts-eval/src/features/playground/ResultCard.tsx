@@ -34,7 +34,7 @@ export function ResultCard({ job, onRetry, retrying }: Props) {
   }
 
   const settings = [job.voice ? `Voice ${job.voice}` : 'Default voice', job.language,
-    ...Object.entries(job.params).map(([k, v]) => `${k} ${v}`)].join(' · ');
+    ...Object.entries(job.params).filter(([key, value]) => key !== 'ref_text' && value !== '').map(([k, v]) => `${k} ${v}`)].join(' · ');
 
   return (
     <Card component="article" aria-label={`${job.modelName} result`} className="flex flex-col gap-3 p-4"

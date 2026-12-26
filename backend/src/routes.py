@@ -7,12 +7,12 @@ from uuid import uuid4
 import requests
 from fastapi import APIRouter, HTTPException, Response
 
-from .models import Speech, chatterbox, elevenlabs, gemini
+from .models import Speech, chatterbox, elevenlabs, gemini, omni_voice
 from .models.speech import InvalidAudio
 from .repository import ConfigurationError
-from .schemas import ChatterboxRequest, ElevenLabsRequest, SpeechRequest
+from .schemas import ChatterboxRequest, ElevenLabsRequest, OmniVoiceRequest, SpeechRequest
 
-RequestT = TypeVar("RequestT", bound=SpeechRequest)
+RequestT = TypeVar("RequestT", bound=SpeechRequest | OmniVoiceRequest)
 
 router = APIRouter(prefix="/tts/models", tags=["TTS"])
 MP3_RESPONSE = {
@@ -35,6 +35,11 @@ def chatterbox_tts(request: ChatterboxRequest) -> Response:
     return speech_response(request, chatterbox.generate_speech, "chatterbox", "chatterbox.mp3")
 
 
+@router.post("/omni-voice/", response_class=Response, responses=MP3_RESPONSE)
+def omni_voice_tts(request: OmniVoiceRequest) -> Response:
+    return speech_response(request, omni_voice.generate_speech, "omnivoice", "omnivoice.mp3")
+
+
 def speech_response(
     request: RequestT, generate_speech: Callable[[RequestT], Speech],
     name: str, filename: str,
@@ -55,6 +60,8 @@ def speech_response(
 
     try:
         speech = generate_speech(request)
+    except omni_voice.InvalidInput as exc:
+        raise failure(422, str(exc), exc) from exc
     except ConfigurationError as exc:
         raise failure(503, str(exc), exc) from exc
     except requests.Timeout as exc:
@@ -67,6 +74,8 @@ def speech_response(
         raise failure(502, "OpenRouter returned invalid audio.", exc) from exc
 
     except (RuntimeError, ValueError, OSError) as exc:
+        if name == "omnivoice":
+            raise failure(500, "Local OmniVoice synthesis failed.", exc) from exc
         if name == "chatterbox":
             raise failure(500, "Local Chatterbox synthesis failed.", exc) from exc
         raise failure(500, "MP3 encoding failed.", exc) from exc

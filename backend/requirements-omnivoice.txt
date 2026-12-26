@@ -1,0 +1,6 @@
+# Install separately from Chatterbox (see backend/README.md).
+torch==2.8.0
+torchaudio==2.8.0
+transformers==5.20.2
+omnivoice==0.2.1
+soundfile>=0.13,<1

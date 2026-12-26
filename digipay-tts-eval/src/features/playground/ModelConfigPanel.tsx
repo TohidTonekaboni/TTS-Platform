@@ -56,7 +56,25 @@ export function ModelConfigPanel({ models, selections, onChange, onGenerate, bus
             />}
             {selection && (
               <div className="flex flex-col gap-3 border-t border-gray-100 pt-3 pb-1">
-                {usesLiveSpeech && model.id === 'chatterbox' ? (
+                {usesLiveSpeech && model.id === 'omnivoice' ? (
+                  <>
+                    <TextField size="small" label="Language" value={selection.language}
+                      onChange={e => patch(model.id, { language: e.target.value })} />
+                    <TextField size="small" label="Voice instructions" placeholder="female, low pitch"
+                      disabled={Boolean(selection.params.ref_audio)} value={selection.voice ?? ''}
+                      onChange={e => patch(model.id, { voice: e.target.value })} />
+                    <TextField size="small" label="Reference filename (optional)"
+                      helperText="Use a file from models/omnivoice-voices/ instead of voice instructions."
+                      value={selection.params.ref_audio ?? ''}
+                      onChange={e => patch(model.id, { voice: '', params: { ...selection.params,
+                        ref_audio: e.target.value, ref_text: e.target.value ? selection.params.ref_text ?? '' : '' } })} />
+                    {Boolean(selection.params.ref_audio) && (
+                      <TextField size="small" label="Reference transcript (optional)" multiline
+                        value={selection.params.ref_text ?? ''}
+                        onChange={e => patch(model.id, { params: { ...selection.params, ref_text: e.target.value } })} />
+                    )}
+                  </>
+                ) : usesLiveSpeech && model.id === 'chatterbox' ? (
                   <TextField select size="small" label="Voice" value={selection.voice}
                     onChange={(e) => patch(model.id, { voice: e.target.value })}
                     helperText="Persian · Runs locally. The first request loads the model.">
