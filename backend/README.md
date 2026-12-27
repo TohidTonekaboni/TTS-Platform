@@ -43,3 +43,36 @@ Keep these files under the project root:
 - `models/HomoRich-G2P-Persian/data/train-01.parquet`
 
 Run with Python 3.12. The notebook's Hazm installation is also compatible.
+
+## Datasets and benchmarks
+
+Install the backend requirements in the application environment. The root
+`.env` supplies `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`,
+`POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_SCHEMA` (default
+`public`). The schema must exist and allow table creation. Use a direct
+PostgreSQL connection because workers use session advisory locks.
+
+Run `docker compose up -d minio` from the repository root. Set
+`MINIO_HOST`, `MINIO_PORT`, `MINIO_ROOT_USER`, and `MINIO_ROOT_PASSWORD`.
+Optional settings are `MINIO_BUCKET` (default `tts-datasets`) and
+`MINIO_SECURE=true` for TLS. Tables and the bucket are created on first
+use. Keep this unauthenticated development API on a trusted local network.
+The browser reads MP3s through the API and receives no storage credentials.
+
+Open /datasets in the Vite app. New samples use Gemini with Zephyr through OpenRouter. Set
+`OPENROUTER_API_KEY`. Generation sends text externally and may incur charges.
+Deleting a sample removes its audio and benchmark measurements. Submit a UUID request_id per sample and reuse it for retries.
+Reopening a dataset resumes interrupted jobs. If storage cleanup fails,
+retry deletion from the dataset list. Deletion also removes benchmark history.
+
+At /benchmarks choose a dataset and a local voice. A run processes the ready
+samples present at submission. Each successful inference contributes to
+mean latency and aggregate real-time factor (total inference seconds divided
+by total generated audio seconds). Timing includes cold starts and model lock
+waits. Run one benchmark at a time for comparable results. Generated benchmark
+audio is discarded after measurement. Playback uses the saved dataset audio.
+Opening the run list resumes unfinished runs.
+
+From the repository root, with the backend running, use
+`TTS_TEST_URL=http://127.0.0.1:8000 .venv/bin/python -m unittest backend.tests.test_datasets_live`
+to create, exercise and delete a temporary dataset against real services.

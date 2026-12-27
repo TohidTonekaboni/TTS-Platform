@@ -7,9 +7,9 @@ import { isMockApi } from '../../api';
 // Add a route in App.tsx and set `to` here to switch a planned module on.
 const NAV: { label: string; icon: LucideIcon; to?: string }[] = [
   { label: 'Experiments', icon: AudioLines, to: '/experiments' },
-  { label: 'Benchmarks', icon: Gauge },
+  { label: 'Benchmarks', icon: Gauge, to: '/benchmarks' },
   { label: 'Leaderboard', icon: Trophy },
-  { label: 'Datasets', icon: Database },
+  { label: 'Datasets', icon: Database, to: '/datasets' },
   { label: 'Human rating', icon: Star },
   { label: 'Voice cloning', icon: Mic },
   { label: 'Resources', icon: FlaskConical },
@@ -45,7 +45,7 @@ export function AppShell() {
         </nav>
         {isMockApi && (
           <Typography variant="caption" color="text.secondary" className="mt-auto px-2">
-            Mock backend: simulated inference, synthetic audio
+            Experiments use the mock backend
           </Typography>
         )}
       </aside>

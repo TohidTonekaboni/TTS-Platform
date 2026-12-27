@@ -6,9 +6,13 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 
 if __package__:
+    from .src.benchmarks import router as benchmarks
+    from .src.datasets import router as datasets
     from .src.routes import router
     from .src.swagger import swagger_docs
 else:
+    from src.benchmarks import router as benchmarks
+    from src.datasets import router as datasets
     from src.routes import router
     from src.swagger import swagger_docs
 
@@ -25,6 +29,8 @@ logger.propagate = False
 
 app = FastAPI(title="TTS Platform", docs_url=None)
 app.include_router(router)
+app.include_router(datasets)
+app.include_router(benchmarks)
 app.add_api_route("/docs", swagger_docs, include_in_schema=False)
 
 if __name__ == "__main__":
