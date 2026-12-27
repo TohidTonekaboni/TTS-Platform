@@ -80,7 +80,7 @@ export function BenchmarksPage() {
   const error = start.error || list.error || runs.error;
   return (
     <section className="mx-auto grid max-w-5xl grid-cols-1 gap-4">
-      <Typography variant="h5">Benchmarks</Typography>
+      <Typography variant="h5">Evaluation</Typography>
       <Typography color="text.secondary">
         Synthesize each ready sample once. Real-time factor (RTF) compares processing time with audio duration.
         Below 1 is faster than real time. Timings include model loading and contention.
@@ -96,7 +96,7 @@ export function BenchmarksPage() {
           onChange={event => { setEngine(event.target.value); setToken(crypto.randomUUID()); }}>
           {engines.map(([id, name]) => <MenuItem key={id} value={id}>{name}</MenuItem>)}
         </TextField>
-        <Button variant="contained" disabled={!dataset || start.isPending} onClick={() => start.mutate()}>Run benchmark</Button>
+        <Button variant="contained" disabled={!dataset || start.isPending} onClick={() => start.mutate()}>Run evaluation</Button>
       </div>
       {(list.isPending || runs.isPending || start.isPending) && <LinearProgress />}
       {error && <Alert severity="error">{error.message}</Alert>}

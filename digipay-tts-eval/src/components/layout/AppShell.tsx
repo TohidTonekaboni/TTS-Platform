@@ -7,7 +7,7 @@ import { isMockApi } from '../../api';
 // Add a route in App.tsx and set `to` here to switch a planned module on.
 const NAV: { label: string; icon: LucideIcon; to?: string }[] = [
   { label: 'Experiments', icon: AudioLines, to: '/experiments' },
-  { label: 'Benchmarks', icon: Gauge, to: '/benchmarks' },
+  { label: 'Evaluation', icon: Gauge, to: '/benchmarks' },
   { label: 'Leaderboard', icon: Trophy },
   { label: 'Datasets', icon: Database, to: '/datasets' },
   { label: 'Human rating', icon: Star },

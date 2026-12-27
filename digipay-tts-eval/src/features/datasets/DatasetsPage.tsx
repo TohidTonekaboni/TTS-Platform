@@ -27,8 +27,8 @@ function DeleteDialog({ item, pending, error, onClose, onConfirm }: {
         </p>
         <DialogContentText id="delete-description">
           {kind === 'dataset'
-            ? 'This permanently deletes the dataset, all its samples, audio files and benchmark results.'
-            : 'This permanently deletes the sample, its audio file and its benchmark measurements.'}
+            ? 'This permanently deletes the dataset, all its samples, audio files and evaluation results.'
+            : 'This permanently deletes the sample, its audio file and its evaluation measurements.'}
           {' '}This cannot be undone.
         </DialogContentText>
       </DialogContent>
