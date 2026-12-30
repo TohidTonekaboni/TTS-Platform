@@ -1,3 +1,5 @@
+import { textDirection } from '../../utils/bidi';
+import { MixedText } from '../../components/common/MixedText';
 import { Alert, Button, Chip, LinearProgress, Pagination, Paper, TextField, Typography } from '@mui/material';
 import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,14 +18,15 @@ function DeleteDialog({ item, pending, error, onClose, onConfirm }: {
   onConfirm: () => void;
 }) {
   const kind = 'name' in item ? 'dataset' : 'sample';
+  const label = 'name' in item ? item.name : item.text;
   return (
     <Dialog open fullWidth maxWidth="xs" onClose={pending ? undefined : onClose}
       aria-labelledby="delete-title" aria-describedby="delete-description">
       <DialogTitle id="delete-title">Delete {kind}?</DialogTitle>
       <DialogContent>
         {error && <Alert severity="error" className="mb-3">{error.message}</Alert>}
-        <p dir="auto" className="mb-2 wrap-anywhere whitespace-pre-wrap font-semibold">
-          {'name' in item ? item.name : item.text}
+        <p dir={textDirection(label)} className="user-text mb-2 wrap-anywhere whitespace-pre-wrap font-semibold">
+          <MixedText text={label} />
         </p>
         <DialogContentText id="delete-description">
           {kind === 'dataset'
@@ -63,7 +66,7 @@ export function DatasetsPage() {
         if (name.trim() && !create.isPending) create.mutate(name.trim());
       }}>
         <TextField className="flex-1" label="Dataset name" size="small" value={name}
-          slotProps={{ htmlInput: { maxLength: 120 } }} onChange={event => setName(event.target.value)} />
+          slotProps={{ htmlInput: { dir: textDirection(name), maxLength: 120 } }} onChange={event => setName(event.target.value)} />
         <Button type="submit" variant="contained" disabled={!name.trim() || create.isPending}>Create dataset</Button>
       </form>
       {(list.isPending || create.isPending || remove.isPending) && <LinearProgress />}
@@ -76,8 +79,8 @@ export function DatasetsPage() {
       {list.data?.map(dataset => (
         <Paper variant="outlined" key={dataset.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="min-w-0">
-            {dataset.deleting ? dataset.name : <Link className="font-semibold wrap-anywhere text-blue-700"
-              to={'/datasets/' + dataset.id}>{dataset.name}</Link>}
+            {dataset.deleting ? <MixedText text={dataset.name} /> : <Link className="font-semibold wrap-anywhere text-blue-700"
+              to={'/datasets/' + dataset.id}><MixedText text={dataset.name} /></Link>}
             <Typography variant="body2" color="text.secondary">
               {dataset.sample_count} samples · Created {date(dataset.created_at)}
             </Typography>
@@ -99,7 +102,7 @@ function SampleRow({ sample, id, onDelete }: { sample: Sample; id: string; onDel
         <Button size="small" color="error" disabled={!onDelete || sample.status === 'generating'}
           onClick={onDelete}>Delete sample</Button>
       </div>
-      <p dir="auto" className="wrap-anywhere whitespace-pre-wrap">{sample.text}</p>
+      <p dir={textDirection(sample.text)} className="user-text"><MixedText text={sample.text} /></p>
       {sample.error && <Alert severity="error">{sample.error}</Alert>}
       {sample.status === 'ready' && <>
         <audio controls preload="none" className="w-full" aria-label="Sample audio"
@@ -156,10 +159,10 @@ function DatasetEditor({ id }: { id: string }) {
       {detail.isPending && <LinearProgress />}
       {detail.error && <Alert severity="error" action={<Button onClick={() => detail.refetch()}>Retry</Button>}>{detail.error.message}</Alert>}
       {data && <>
-        <Typography variant="h5" className="wrap-anywhere">{data.name}</Typography>
+        <Typography variant="h5" dir={textDirection(data.name)} className="wrap-anywhere"><MixedText text={data.name} /></Typography>
         <Typography color="text.secondary">{data.sample_count} samples · Created {date(data.created_at)}</Typography>
         <TextField multiline minRows={3} label="Sample text" value={text} disabled={add.isPending}
-          slotProps={{ htmlInput: { maxLength: 2000, dir: 'auto' } }}
+          slotProps={{ htmlInput: { maxLength: 2000, dir: textDirection(text) } }}
           helperText={`Gemini · Iranian Persian · Text sent via OpenRouter · ${text.length}/2000`}
           onChange={event => { setText(event.target.value); setToken(crypto.randomUUID()); add.reset(); }} />
         <Typography variant="body2" color="text.secondary">

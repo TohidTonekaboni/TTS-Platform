@@ -1,3 +1,5 @@
+import { textDirection } from '../utils/bidi';
+import { MixedText } from '../components/common/MixedText';
 import { Alert, Button, LinearProgress, MenuItem, Paper, TextField, Typography } from '@mui/material';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -44,7 +46,7 @@ function Results({ run }: { run: Run }) {
     <div className="grid grid-cols-1 gap-3">
       {results.data.map(row => (
         <Paper variant="outlined" key={row.sample_id} className="grid gap-2 p-4">
-          <p className="wrap-anywhere" dir="auto">{row.text}</p>
+          <p className="user-text" dir={textDirection(row.text)}><MixedText text={row.text} /></p>
           <Typography variant="body2">
             {row.error || (row.duration ? `Processing ${format(row.latency)} s · Output ${format(row.duration)} s · RTF ${format((row.latency ?? 0) / row.duration)}` : 'Pending')}
           </Typography>
@@ -89,7 +91,7 @@ export function BenchmarksPage() {
         <TextField select size="small" label="Dataset" className="min-w-48 flex-1" value={dataset}
           onChange={event => { setDataset(event.target.value); setToken(crypto.randomUUID()); }}>
           {list.data?.filter(d => !d.deleting).map(d => (
-            <MenuItem key={d.id} value={d.id} disabled={!d.sample_count}>{d.name}</MenuItem>
+            <MenuItem key={d.id} value={d.id} disabled={!d.sample_count}><MixedText text={d.name} /></MenuItem>
           ))}
         </TextField>
         <TextField select size="small" label="Local model" className="min-w-56" value={engine}
@@ -108,7 +110,7 @@ export function BenchmarksPage() {
         <Paper key={run.id} variant="outlined" className="grid grid-cols-1 gap-2 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <strong className="wrap-anywhere">{run.name}</strong> · {run.engine}
+              <strong className="wrap-anywhere"><MixedText text={run.name} /></strong> · {run.engine}
               <Typography variant="body2">{new Date(run.created_at).toLocaleString()} · {run.finished}/{run.total} finished · {run.failed} failed</Typography>
             </div>
             <Typography>Mean {format(run.latency)} s · RTF {format(run.rtf)}</Typography>

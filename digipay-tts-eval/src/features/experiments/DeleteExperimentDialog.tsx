@@ -1,3 +1,5 @@
+import { textDirection } from '../../utils/bidi';
+import { MixedText } from '../../components/common/MixedText';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -22,7 +24,7 @@ export function DeleteExperimentDialog({ experiment, onClose, onDeleted }: Props
       <DialogTitle>Delete experiment?</DialogTitle>
       <DialogContent>
         {remove.isError && <Alert severity="error" className="mb-3">Delete failed. Try again.</Alert>}
-        <p dir="auto" className="mb-2 font-semibold">{experiment.name}</p>
+        <p dir={textDirection(experiment.name)} className="mb-2 font-semibold"><MixedText text={experiment.name} /></p>
         <DialogContentText>
           This permanently removes the experiment and {plural(experiment.audioCount, 'generated audio file')}. This cannot be undone.
         </DialogContentText>

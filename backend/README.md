@@ -79,3 +79,11 @@ Opening the run list resumes unfinished runs.
 From the repository root, with the backend running, use
 `TTS_TEST_URL=http://127.0.0.1:8000 .venv/bin/python -m unittest backend.tests.test_datasets_live`
 to create, exercise and delete a temporary dataset against real services.
+
+Gemini expands valid Solar Hijri dates written as YYYY/MM/DD or YYYY/M/D
+(years 1300–1499, Persian, Arabic or Latin digits) before synthesis.
+For example, ۱۴۰۵/۰۲/۰۹ becomes نهم اردیبهشت هزار و چهارصد و پنج.
+Dataset samples retain the original in `text` and the Gemini input in
+`normalized_text`. Existing completed samples keep a null normalized value.
+The first dataset request adds the nullable column, requiring table ownership
+or equivalent privileges. Evaluation candidates still receive the original text.

@@ -1,3 +1,5 @@
+import { textDirection } from '../../utils/bidi';
+import { MixedText } from '../../components/common/MixedText';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
@@ -92,8 +94,8 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
         <BackLink />
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <Typography variant="h1" dir="auto">{experiment.name}</Typography>
-            <Typography color="text.secondary" dir="auto">{experiment.description}</Typography>
+            <Typography variant="h1" dir={textDirection(experiment.name)}><MixedText text={experiment.name} /></Typography>
+            <Typography color="text.secondary" dir={textDirection(experiment.description ?? '')}><MixedText text={experiment.description ?? ''} /></Typography>
             <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px] text-gray-500">
               <StatusChip status={experiment.status} />
               <span>Created {formatDate(experiment.createdAt)}</span>
@@ -146,7 +148,7 @@ function Playground({ experiment, models }: { experiment: Experiment; models: Tt
                   <span>Same input for every model in this run · {formatDateTime(run.createdAt)}</span>
                   {run.inputText !== draft.text && <span className="text-amber-800">The input text has changed since this run.</span>}
                 </div>
-                <p dir="auto" className="mt-2 mb-0 leading-8 whitespace-pre-wrap">{run.inputText}</p>
+                <p dir={textDirection(run.inputText)} className="user-text mt-2 mb-0"><MixedText text={run.inputText} /></p>
               </Paper>
               <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))]">
                 {run.jobs.map((job) => (

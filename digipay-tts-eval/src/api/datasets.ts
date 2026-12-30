@@ -9,6 +9,7 @@ export interface Dataset {
 export interface Sample {
   id: string;
   text: string;
+  normalized_text: string | null;
   created_at: string;
   model: string;
   voice: string;

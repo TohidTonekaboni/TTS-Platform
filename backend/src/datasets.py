@@ -17,7 +17,6 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field
 
 from .models import gemini
-from .schemas import SpeechRequest
 
 router = APIRouter(prefix="/tts/datasets", tags=["Datasets"])
 log = logging.getLogger("tts.datasets")
@@ -48,6 +47,7 @@ class Dataset(BaseModel):
 class Sample(BaseModel):
     id: UUID
     text: str
+    normalized_text: str | None
     created_at: datetime
     status: Literal["generating", "ready", "failed"]
     model: str
@@ -82,7 +82,8 @@ def initialize(schema):
                 status text NOT NULL DEFAULT 'generating'
                     CHECK(status IN ('generating','ready','failed')),
                 duration double precision, sample_rate integer, size_bytes integer, error text
-            )
+            );
+            ALTER TABLE tts_samples ADD COLUMN IF NOT EXISTS normalized_text text
         """)
 
 
@@ -149,9 +150,14 @@ def generate(sample_id: UUID):
             db.execute("UPDATE tts_samples SET status='failed', error=%s WHERE id=%s",
                        ("Legacy generation interrupted. Submit again to use Gemini.", sample_id))
             return
+        # Jobs queued before the schema upgrade have no stored synthesis input.
+        spoken = row["normalized_text"]
+        if spoken is None:
+            spoken = gemini.normalize_input(row["text"])
+            db.execute("UPDATE tts_samples SET normalized_text=%s WHERE id=%s", (spoken, sample_id))
         failure = "Gemini speech generation failed."
         try:
-            speech = gemini.generate_speech(SpeechRequest(text=row["text"], voice=row["voice"]))
+            speech = gemini.synthesize_normalized(spoken, row["voice"])
             failure = "Audio upload failed."
             client, bucket = storage()
             client.put_object(bucket, key(row["dataset_id"], sample_id), BytesIO(speech.mp3),
@@ -212,9 +218,10 @@ def add(dataset_id: UUID, body: AddSample, tasks: BackgroundTasks):
         if row and row["text"] != body.text:
             raise HTTPException(409, "Request ID already used for different text.")
         if not row:
-            row = db.execute("""INSERT INTO tts_samples(id,dataset_id,request_id,text,voice,model)
-                                VALUES (%s,%s,%s,%s,%s,'gemini') RETURNING *""",
-                             (uuid4(), dataset_id, body.request_id, body.text, random.choice(DATASET_VOICES))).fetchone()
+            row = db.execute("""INSERT INTO tts_samples(id,dataset_id,request_id,text,normalized_text,voice,model)
+                                VALUES (%s,%s,%s,%s,%s,%s,'gemini') RETURNING *""",
+                             (uuid4(), dataset_id, body.request_id, body.text,
+                              gemini.normalize_input(body.text), random.choice(DATASET_VOICES))).fetchone()
     if row["status"] == "generating":
         tasks.add_task(generate, row["id"])
     return row

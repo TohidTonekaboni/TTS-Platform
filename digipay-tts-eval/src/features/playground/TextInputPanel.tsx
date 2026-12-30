@@ -1,3 +1,4 @@
+import { textDirection } from '../../utils/bidi';
 import Button from '@mui/material/Button';
 import Paper from '@mui/material/Paper';
 import TextField from '@mui/material/TextField';
@@ -16,7 +17,7 @@ export function TextInputPanel({ text, onChange }: { text: string; onChange: (te
       <TextField
         multiline minRows={6} maxRows={14} fullWidth value={text} placeholder="Enter Persian or English text…"
         onChange={(e) => onChange(e.target.value)}
-        slotProps={{ htmlInput: { dir: 'auto', maxLength: MAX_CHARS, 'aria-label': 'Text to synthesize', style: { lineHeight: 1.9 } } }}
+        slotProps={{ htmlInput: { dir: textDirection(text), maxLength: MAX_CHARS, 'aria-label': 'Text to synthesize', style: { lineHeight: 1.9 } } }}
       />
       <div className="flex flex-wrap gap-2">
         <Button size="small" variant="outlined" color="inherit" onClick={() => onChange(PERSIAN_SAMPLE)}>Use Persian sample</Button>

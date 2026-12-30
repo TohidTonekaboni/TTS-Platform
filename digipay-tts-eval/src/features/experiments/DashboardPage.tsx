@@ -1,3 +1,4 @@
+import { textDirection } from '../../utils/bidi';
 import Button from '@mui/material/Button';
 import Skeleton from '@mui/material/Skeleton';
 import TextField from '@mui/material/TextField';
@@ -73,7 +74,7 @@ export function DashboardPage() {
           <div className="flex flex-wrap items-center gap-3">
             <TextField
               size="small" type="search" label="Search by name" value={query} className="w-72"
-              onChange={(e) => setQuery(e.target.value)} slotProps={{ htmlInput: { dir: 'auto' } }}
+              onChange={(e) => setQuery(e.target.value)} slotProps={{ htmlInput: { dir: textDirection(query) } }}
             />
             <ToggleButtonGroup size="small" exclusive value={status} onChange={(_e, v) => v && setStatus(v)} aria-label="Filter by status">
               {FILTERS.map((f) => <ToggleButton key={f} value={f} sx={{ textTransform: 'capitalize', px: 1.5 }}>{f}</ToggleButton>)}

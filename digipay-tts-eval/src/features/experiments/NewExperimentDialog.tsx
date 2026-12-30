@@ -1,3 +1,4 @@
+import { textDirection } from '../../utils/bidi';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -37,12 +38,12 @@ export function NewExperimentDialog({ onClose }: { onClose: () => void }) {
             autoFocus required margin="dense" label="Name" value={name} error={missing}
             helperText={missing ? 'Enter a name for the experiment.' : ' '}
             onChange={(e) => setName(e.target.value)}
-            slotProps={{ htmlInput: { dir: 'auto', maxLength: 120 } }}
+            slotProps={{ htmlInput: { dir: textDirection(name), maxLength: 120 } }}
           />
           <TextField
             label="Description (optional)" multiline rows={3} value={description}
             onChange={(e) => setDescription(e.target.value)}
-            slotProps={{ htmlInput: { dir: 'auto', maxLength: 500 } }}
+            slotProps={{ htmlInput: { dir: textDirection(description), maxLength: 500 } }}
           />
         </DialogContent>
         <DialogActions>
