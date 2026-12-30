@@ -1,0 +1,101 @@
+file	focus	target	reading
+1.txt	homograph	مهر	مُهر
+2.txt	homograph	مهر	مِهر
+3.txt	homograph	ملک	مِلک
+4.txt	homograph	ملک	مَلِک
+5.txt	homograph	گل	گُل
+6.txt	homograph	گل	گِل
+7.txt	homograph	گرد	گُرد
+8.txt	homograph	گرد	گَرد
+9.txt	homograph	شکر	شِکَر
+10.txt	homograph	شکر	شُکر
+11.txt	homograph	پر	پُر
+12.txt	homograph	پر	پَر
+13.txt	homograph	مرد	مَرد
+14.txt	homograph	مرد	مُرد
+15.txt	homograph	خرد	خُرد
+16.txt	homograph	خرد	خِرَد
+17.txt	homograph	خلق	خَلق
+18.txt	homograph	خلق	خُلق
+19.txt	homograph	حکم	حَکَم
+20.txt	homograph	حکم	حُکم
+21.txt	homograph	کرم	کِرم
+22.txt	homograph	کرم	کِرِم
+23.txt	homograph	کرم	کَرَم
+24.txt	homograph	علم	عِلم
+25.txt	homograph	علم	عَلَم
+26.txt	homograph	شش	شِش
+27.txt	homograph	شش	شُش
+28.txt	homograph	دور	دُور
+29.txt	homograph	دور	دَور
+30.txt	homograph	ده	دِه
+31.txt	homograph	ده	دَه
+32.txt	unwritten vowels	نود	نَوَد
+33.txt	unwritten vowels	وثیقه	وَثیقِه
+34.txt	unwritten vowels	تسهیلات	تَسهیلات
+35.txt	unwritten vowels	استعلام	اِستِعلام
+36.txt	unwritten vowels	معوق	مُعَوَّق
+37.txt	unwritten vowels	تعهد	تَعَهُّد
+38.txt	unwritten vowels	مغایرت	مُغایِرَت
+39.txt	unwritten vowels	مستندات	مُستَندات
+40.txt	unwritten vowels	ابطال	اِبطال
+41.txt	unwritten vowels	استرداد	اِستِرداد
+42.txt	unwritten vowels	مجوز	مُجَوِّز
+43.txt	unwritten vowels	مبلغ	مَبلَغ
+44.txt	unwritten vowels	مشمول	مَشمول
+45.txt	unwritten vowels	اقساط	اَقساط
+46.txt	unwritten vowels	اعتبار	اِعتِبار
+47.txt	unwritten vowels	تسویه	تَسویِه
+48.txt	unwritten vowels	فرانشیز	فَرانشیز
+49.txt	unwritten vowels	خسارت	خَسارَت
+50.txt	unwritten vowels	ذی‌نفع	ذی‌نَفع
+51.txt	unwritten vowels	شعب	شُعَب
+52.txt	unwritten vowels	سفته	سَفته
+53.txt	unwritten vowels	امهال	اِمهال
+54.txt	unwritten vowels	مرجوعی	مَرجوعی
+55.txt	ezafe	حساب جاری	حِسابِ جاریِ
+56.txt	ezafe	تاریخ سررسید اولین قسط وام	تاریخِ سَررِسیدِ اوّلین قِسطِ وام
+57.txt	ezafe	موجودی نقدی کیف پول	موجودیِ نَقدیِ کیفِ پول
+58.txt	ezafe	مبلغ کل بدهی خرید اعتباری	مَبلَغِ کُلِّ بِدِهیِ خَریدِ اِعتِباری
+59.txt	ezafe	تصویر رنگی پشت کارت ملی	تَصویرِ رَنگیِ پُشتِ کارتِ مِلّی
+60.txt	ezafe	قیمت روز طلای دیجیتال	قیمَتِ روزِ طَلایِ دیجیتال
+61.txt	ezafe	کد پیگیری تراکنش ناموفق	کُدِ پِیگیریِ تَراکُنِشِ نامُوَفَّق
+62.txt	ezafe	گزارش فروش روزانه	گُزارِشِ فُروشِ روزانه
+63.txt	ezafe	نشانی پستی صاحب کارت	نِشانیِ پُستیِ صاحِبِ کارت
+64.txt	ezafe	سقف تعهدات مالی بیمه‌نامه	سَقفِ تَعَهُّداتِ مالیِ بیمه‌نامه
+65.txt	ezafe	هزینه‌ی صدور کارت جایگزین	هَزینه‌ی صُدورِ کارتِ جایگُزین
+66.txt	ezafe	ارزش واحدهای صندوق درآمد ثابت	اَرزِشِ واحِدهایِ صَندوقِ دَرآمَدِ ثابِت
+67.txt	ezafe	زمان واریز وجه سفارش لغوشده	زَمانِ واریزِ وَجهِ سِفارِشِ لَغوشُده
+68.txt	ezafe	شماره‌ی شبای حساب مقصد	شُماره‌ی شِبایِ حِسابِ مَقصَد
+69.txt	ezafe	وضعیت درخواست افزایش اعتبار	وَضعیَّتِ دَرخواستِ اَفزایِشِ اِعتِبار
+70.txt	ezafe	مدت اعتبار گواهی امضای دیجیتال	مُدَّتِ اِعتِبارِ گَواهیِ اِمضایِ دیجیتال
+71.txt	ezafe	تفاوت مبلغ وام و قیمت نهایی موتورسیکلت	تَفاوُتِ مَبلَغِ وام و قیمَتِ نِهاییِ موتورسیکِلِت
+72.txt	ezafe	سرمایه‌ی در گردش کارگاه	سَرمایه‌ی دَر گَردِشِ کارگاه
+73.txt	ezafe	مسیر دسترسی به پنل پذیرندگان	مَسیرِ دَسترَسی بِه پَنِلِ پَذیرَندِگان
+74.txt	ezafe	میزان خسارت واردشده به دستگاه	میزانِ خَسارَتِ وارِدشُده بِه دَستگاه
+75.txt	ezafe	فهرست فروشگاه‌های طرف قرارداد	فِهرِستِ فُروشگاه‌هایِ طَرَفِ قَرارداد
+76.txt	compound	پیش‌پرداخت	پیش‌پَرداخت
+77.txt	compound	اعتبارسنجی	اِعتِبارسَنجی
+78.txt	compound	مانده‌گیری	ماندِه‌گیری
+79.txt	compound	بیمه‌گذار	بیمه‌گُذار
+80.txt	compound	کارت‌خوان	کارت‌خوان
+81.txt	compound	بازپرداخت	بازپَرداخت
+82.txt	compound	پیگیری	پِیگیری
+83.txt	compound	سپرده‌گذاری	سِپُرده‌گُذاری
+84.txt	compound	دستگاه خودپرداز	دَستگاهِ خودپَرداز
+85.txt	compound	صورت‌حساب	صورت‌حِساب
+86.txt	compound	رمز یک‌بارمصرف	رَمزِ یِک‌بارمَصرَف
+87.txt	compound	سیم‌کارت	سیم‌کارت
+88.txt	compound	پیشخوان فروشگاه	پیشخوانِ فُروشگاه
+89.txt	compound	بیمه‌گر	بیمه‌گَر
+90.txt	compound	صاحب‌حساب	صاحِب‌حِساب
+91.txt	compound	سرمایه‌گذاری	سَرمایه‌گُذاری
+92.txt	compound	صفحه‌نمایش	صَفحه‌نَمایش
+93.txt	compound	نام‌نویسی	نام‌نِویسی
+94.txt	compound	به‌روزرسانی	بِه‌روزرِسانی
+95.txt	compound	هم‌خوانی	هَم‌خوانی
+96.txt	compound	خرید غیرحضوری	خَریدِ غِیرحُضوری
+97.txt	compound	ضمانت‌نامه	ضَمانَت‌نامه
+98.txt	compound	پیش‌فاکتور	پیش‌فاکتور
+99.txt	compound	اطلاع‌رسانی	اِطّلاع‌رِسانی
+100.txt	compound	دسته‌چک	دَسته‌چِک
