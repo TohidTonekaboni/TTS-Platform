@@ -160,7 +160,7 @@ function DatasetEditor({ id }: { id: string }) {
         <Typography color="text.secondary">{data.sample_count} samples · Created {date(data.created_at)}</Typography>
         <TextField multiline minRows={3} label="Sample text" value={text} disabled={add.isPending}
           slotProps={{ htmlInput: { maxLength: 2000, dir: 'auto' } }}
-          helperText={`Gemini · Text sent via OpenRouter · ${text.length}/2000`}
+          helperText={`Gemini · Iranian Persian · Text sent via OpenRouter · ${text.length}/2000`}
           onChange={event => { setText(event.target.value); setToken(crypto.randomUUID()); add.reset(); }} />
         <Typography variant="body2" color="text.secondary">
           Each sample gets one randomly selected Gemini voice from {data.voices.join(', ')}.

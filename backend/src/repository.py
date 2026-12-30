@@ -29,7 +29,8 @@ def proxy_settings() -> dict[str, str] | None:
 
 
 def request_speech(
-    *, model: str, provider: str, text: str, voice: str, response_format: Literal["pcm", "mp3"]
+    *, model: str, provider: str, text: str, voice: str, response_format: Literal["pcm", "mp3"],
+    instructions: str | None = None,
 ) -> Speech:
     key = os.getenv("OPENROUTER_API_KEY")
     if not key:
@@ -45,6 +46,7 @@ def request_speech(
                 "input": text,
                 "voice": voice,
                 "response_format": response_format,
+                **({"instructions": instructions} if instructions else {}),
                 "provider": {"only": [provider]},
             },
             proxies=proxy_settings(),

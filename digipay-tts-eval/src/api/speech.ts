@@ -2,7 +2,7 @@ import type { AudioResult, GenerationJob, TtsModel } from '../types/domain';
 
 export const models: TtsModel[] = [
   { id: 'gemini', name: 'Gemini', version: '3.8 Flash TTS', description: 'Google AI Studio',
-    voices: ['Zephyr'], languages: ['Auto'], params: [] },
+    voices: ['Zephyr'], languages: ['Persian'], params: [] },
   { id: 'elevenlabs', name: 'ElevenLabs', version: 'Eleven v4', description: 'ElevenLabs',
     voices: ['george'], languages: ['Auto'], params: [] },
   { id: 'chatterbox', name: 'Chatterbox', version: 'Farsi', description: 'Local Persian speech',
