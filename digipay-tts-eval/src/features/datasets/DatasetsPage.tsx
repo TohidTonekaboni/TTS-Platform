@@ -7,6 +7,26 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { base, datasets, type Dataset, type Sample } from '../../api/datasets';
 
+import { audioTotals, durationLabel, type AudioStats } from './audioStats';
+
+function AudioSummary({ stats }: { stats: AudioStats }) {
+  return (
+    <Paper variant="outlined" component="dl" aria-label="Audio summary"
+      className="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
+      {[
+        ['Total audio', durationLabel(stats.duration_seconds)],
+        ['Recordings', stats.ready_count.toLocaleString()],
+        ['Distinct voices', stats.recorded_voices.length],
+      ].map(([label, value]) => (
+        <div key={label} className="first:col-span-2 sm:first:col-span-1">
+          <dt className="text-sm text-gray-600">{label}</dt>
+          <dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </Paper>
+  );
+}
+
 const PAGE_SIZE = 10;
 const date = (value: string) => new Date(value).toLocaleString();
 
@@ -48,7 +68,10 @@ export function DatasetsPage() {
   const [name, setName] = useState('');
   const client = useQueryClient();
   const navigate = useNavigate();
-  const list = useQuery({ queryKey: ['datasets'], queryFn: datasets.list, staleTime: 0 });
+  const list = useQuery({
+    queryKey: ['datasets'], queryFn: datasets.list, staleTime: 0,
+    refetchInterval: query => query.state.data?.some(d => d.generating_count > 0) ? 3000 : false,
+  });
   const create = useMutation({
     mutationFn: datasets.create,
     onSuccess: (dataset) => navigate('/datasets/' + dataset.id),
@@ -61,6 +84,7 @@ export function DatasetsPage() {
   return (
     <section className="mx-auto grid max-w-5xl gap-5">
       <Typography variant="h5">Datasets</Typography>
+      {list.data && <AudioSummary stats={audioTotals(list.data)} />}
       <form className="flex flex-wrap gap-3" onSubmit={(event) => {
         event.preventDefault();
         if (name.trim() && !create.isPending) create.mutate(name.trim());
@@ -84,6 +108,11 @@ export function DatasetsPage() {
             <Typography variant="body2" color="text.secondary">
               {dataset.sample_count} samples · Created {date(dataset.created_at)}
             </Typography>
+          </div>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
+            <span className="font-semibold">{durationLabel(dataset.duration_seconds)}</span>
+            <span>{dataset.ready_count} {dataset.ready_count === 1 ? 'recording' : 'recordings'}</span>
+            <span>{dataset.recorded_voices.length} {dataset.recorded_voices.length === 1 ? 'voice' : 'voices'}</span>
           </div>
           <Button color="error" disabled={remove.isPending} onClick={() => { remove.reset(); setDeleting(dataset); }}>{dataset.deleting ? 'Retry deletion' : 'Delete'}</Button>
         </Paper>
@@ -161,6 +190,7 @@ function DatasetEditor({ id }: { id: string }) {
       {data && <>
         <Typography variant="h5" dir={textDirection(data.name)} className="wrap-anywhere"><MixedText text={data.name} /></Typography>
         <Typography color="text.secondary">{data.sample_count} samples · Created {date(data.created_at)}</Typography>
+        <AudioSummary stats={data} />
         <TextField multiline minRows={3} label="Sample text" value={text} disabled={add.isPending}
           slotProps={{ htmlInput: { maxLength: 2000, dir: textDirection(text) } }}
           helperText={`Gemini · Iranian Persian · Text sent via OpenRouter · ${text.length}/2000`}

@@ -42,6 +42,10 @@ class Dataset(BaseModel):
     created_at: datetime
     deleting: bool
     sample_count: int = 0
+    ready_count: int = 0
+    generating_count: int = 0
+    duration_seconds: float = 0
+    recorded_voices: list[str] = Field(default_factory=list)
 
 
 class Sample(BaseModel):
@@ -175,7 +179,13 @@ def generate(sample_id: UUID):
 @router.get("", response_model=list[Dataset])
 def datasets():
     with connection() as db:
-        return db.execute("""SELECT d.*, count(s.id) AS sample_count FROM tts_datasets d
+        return db.execute("""SELECT d.*, count(s.id) AS sample_count,
+                             count(*) FILTER (WHERE s.status='ready') AS ready_count,
+                             count(*) FILTER (WHERE s.status='generating') AS generating_count,
+                             coalesce(sum(s.duration) FILTER (WHERE s.status='ready'), 0) AS duration_seconds,
+                             coalesce(array_agg(DISTINCT s.voice ORDER BY s.voice)
+                                 FILTER (WHERE s.status='ready'), ARRAY[]::text[]) AS recorded_voices
+                             FROM tts_datasets d
                              LEFT JOIN tts_samples s ON s.dataset_id=d.id
                              GROUP BY d.id ORDER BY d.created_at DESC""").fetchall()
 
@@ -206,7 +216,11 @@ def detail(dataset_id: UUID, tasks: BackgroundTasks):
     for row in rows:
         if row["status"] == "generating":
             tasks.add_task(generate, row["id"])
-    return dict(dataset, samples=rows, sample_count=len(rows))
+    ready = [row for row in rows if row["status"] == "ready"]
+    return dict(dataset, samples=rows, sample_count=len(rows), ready_count=len(ready),
+                generating_count=sum(row["status"] == "generating" for row in rows),
+                duration_seconds=sum(row["duration"] or 0 for row in ready),
+                recorded_voices=sorted({row["voice"] for row in ready}))
 
 
 @router.post("/{dataset_id}/samples", response_model=Sample, status_code=202)

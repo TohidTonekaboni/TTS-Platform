@@ -3,6 +3,10 @@ export interface Dataset {
   name: string;
   created_at: string;
   sample_count: number;
+  ready_count: number;
+  generating_count: number;
+  duration_seconds: number;
+  recorded_voices: string[];
   deleting: boolean;
 }
 
