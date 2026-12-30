@@ -39,7 +39,7 @@ export const datasets = {
   create: (name: string) => request<Dataset>(base, 'POST', { name }),
   remove: (id: string) => request<void>(base + '/' + id, 'DELETE'),
   removeSample: (id: string, sampleId: string) => request<void>(`${base}/${id}/samples/${sampleId}`, 'DELETE'),
-  detail: (id: string) => request<Dataset & { samples: Sample[] }>(base + '/' + id),
+  detail: (id: string) => request<Dataset & { samples: Sample[]; voices: string[] }>(base + '/' + id),
   add: (id: string, text: string, request_id: string) =>
     request<Sample>(base + `/${id}/samples`, 'POST', { text, request_id }),
 };

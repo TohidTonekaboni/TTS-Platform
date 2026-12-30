@@ -1,5 +1,6 @@
 import logging
 import os
+import random
 from contextlib import contextmanager
 from datetime import datetime
 from functools import lru_cache
@@ -27,8 +28,11 @@ class CreateDataset(BaseModel):
     name: str = Field(min_length=1, max_length=120, pattern=r"^[^\x00]+$")
 
 
-class AddSample(SpeechRequest):
-    voice: Literal["Zephyr"] = "Zephyr"
+DATASET_VOICES = ("Zephyr", "Charon", "Achird", "Iapetus", "Sulafat", "Kore")
+
+
+class AddSample(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     request_id: UUID
     text: str = Field(min_length=1, max_length=2000, pattern=r"^[^\x00]+$")
 
@@ -55,6 +59,7 @@ class Sample(BaseModel):
 
 
 class Detail(Dataset):
+    voices: tuple[str, ...] = DATASET_VOICES
     samples: list[Sample]
 
 
@@ -209,7 +214,7 @@ def add(dataset_id: UUID, body: AddSample, tasks: BackgroundTasks):
         if not row:
             row = db.execute("""INSERT INTO tts_samples(id,dataset_id,request_id,text,voice,model)
                                 VALUES (%s,%s,%s,%s,%s,'gemini') RETURNING *""",
-                             (uuid4(), dataset_id, body.request_id, body.text, body.voice)).fetchone()
+                             (uuid4(), dataset_id, body.request_id, body.text, random.choice(DATASET_VOICES))).fetchone()
     if row["status"] == "generating":
         tasks.add_task(generate, row["id"])
     return row

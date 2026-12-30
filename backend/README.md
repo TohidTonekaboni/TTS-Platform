@@ -59,7 +59,10 @@ Optional settings are `MINIO_BUCKET` (default `tts-datasets`) and
 use. Keep this unauthenticated development API on a trusted local network.
 The browser reads MP3s through the API and receives no storage credentials.
 
-Open /datasets in the Vite app. New samples use Gemini with Zephyr through OpenRouter. Set
+Open /datasets in the Vite app. Each new sample independently receives one random Gemini voice
+from Zephyr, Charon, Achird, Iapetus, Sulafat and Kore. The server stores
+the voice before generation and reuses it on retries. Omit the voice field
+when submitting text. Generation uses OpenRouter. Set
 `OPENROUTER_API_KEY`. Generation sends text externally and may incur charges.
 Deleting a sample removes its audio and benchmark measurements. Submit a UUID request_id per sample and reuse it for retries.
 Reopening a dataset resumes interrupted jobs. If storage cleanup fails,

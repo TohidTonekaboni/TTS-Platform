@@ -25,7 +25,9 @@ class DatasetIntegration(unittest.TestCase):
                 token = str(uuid4())
                 first = submit(text, token)
                 self.assertEqual(first.status_code, 202)
-                self.assertEqual(first.json()["id"], submit(text, token).json()["id"])
+                replay = submit(text, token).json()
+                self.assertEqual(first.json()["id"], replay["id"])
+                self.assertEqual(first.json()["voice"], replay["voice"])
                 self.assertEqual(submit("دیگر", token).status_code, 409)
             deadline = time.monotonic() + 330
             while time.monotonic() < deadline:
@@ -35,7 +37,8 @@ class DatasetIntegration(unittest.TestCase):
                 time.sleep(2)
             self.assertEqual(len(rows), 2)
             for row in rows:
-                self.assertEqual((row["model"], row["voice"]), ("gemini", "Zephyr"))
+                self.assertEqual(row["model"], "gemini")
+                self.assertIn(row["voice"], ("Zephyr", "Charon", "Achird", "Iapetus", "Sulafat", "Kore"))
                 self.assertEqual(row["status"], "ready", row)
                 audio = requests.get(f"{url}/samples/{row['id']}/audio", timeout=30)
                 self.assertEqual(audio.headers["Content-Type"], "audio/mpeg")
